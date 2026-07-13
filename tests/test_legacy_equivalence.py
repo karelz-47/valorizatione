@@ -160,6 +160,8 @@ def test_restrained_theme_has_one_accessible_accent_and_mobile_rule():
         "textColor": "#172033",
         "font": "sans serif",
     }
+    config = tomllib.loads((repo / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert config["browser"]["gatherUsageStats"] is False
     assert contrast_ratio(theme["textColor"], theme["backgroundColor"]) >= 4.5
     assert contrast_ratio(theme["primaryColor"], theme["secondaryBackgroundColor"]) >= 3.0
     assert "@media (max-width: 767px)" in app.PAGE_CSS
