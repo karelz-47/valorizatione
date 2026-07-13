@@ -1,6 +1,7 @@
 [server]
 fileWatcherType = "none"
 runOnSave = false
+maxUploadSize = 200
 
 [theme]
 primaryColor = "#0f766e"

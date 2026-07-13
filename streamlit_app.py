@@ -559,7 +559,12 @@ def main():
     )
 
     with st.container(border=True):
-        render_section_heading(1, "Carica i movimenti", "File Excel richiesto (.xls o .xlsx).")
+        render_section_heading(
+            1,
+            "Carica i movimenti",
+            "Seleziona un file Excel .xls o .xlsx, massimo 200 MB. Se il pulsante del browser appare in inglese, scegli comunque il file con quel pulsante: il caricamento avviene qui.",
+        )
+        st.caption("Formati ammessi: .xls e .xlsx · Dimensione massima: 200 MB.")
         file = st.file_uploader("File movimenti *", type=["xls", "xlsx"])
 
     if file is None:

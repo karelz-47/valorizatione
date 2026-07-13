@@ -115,6 +115,25 @@ def test_progressive_disclosure_helpers_preserve_download_prerequisites():
     assert app.workflow_missing_requirements(True, True) == []
 
 
+def test_sanitized_workbook_fixture_supports_upload_to_docx_path():
+    fixture = Path(app.__file__).resolve().parent / "tests" / "fixtures" / "sanitized_movements.xlsx"
+    source = app.standardise_columns(pd.read_excel(fixture))
+    tables = app.aggregate_tables(source)
+
+    assert set(tables) == {"T1", "T2", "T3"}
+    assert tables["T1"]["Label"].tolist() == [
+        "Costi di emissione e gestione",
+        "Pagamenti dei Premi identificati",
+    ]
+    assert app.client_fields_complete("Esempio Cliente", "Via Esempio 1, Roma, Italia", "TSTCLN80A01H501Z", "TEST-0001")
+    assert app.last_day_prev_month(date(2025, 3, 1)) == date(2025, 2, 28)
+
+    doc = app.build_doc(
+        "Esempio Cliente", "Via Esempio 1, Roma, Italia", "TSTCLN80A01H501Z", "TEST-0001", "28/02/2025", tables,
+    )
+    assert len(app.doc_to_bytes(doc)) > 0
+
+
 def test_polish_keeps_a_single_accessible_three_stage_streamlit_flow():
     source = Path(app.__file__).read_text(encoding="utf-8")
 
@@ -123,6 +142,8 @@ def test_polish_keeps_a_single_accessible_three_stage_streamlit_flow():
     assert "Importazione facoltativa dal sistema interno" in source
     assert "puoi compilare tutto manualmente" in source
     assert "La data di valorizzazione deve essere l'ultimo giorno del mese." in source
+    assert "Dimensione massima: 200 MB" in source
+    assert "pulsante del browser appare in inglese" in source
     assert 'st.columns(3)' in source
     assert 'type="primary"' in source
     assert "Next" not in source and "Back" not in source

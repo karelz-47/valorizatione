@@ -16,4 +16,5 @@ htmlcov/
 *.docx~
 *.xlsx
 *.xls
+!tests/fixtures/sanitized_movements.xlsx
 !Novis_hl_papier_IT_motyl_12072023_prev.docx
