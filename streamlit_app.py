@@ -251,8 +251,8 @@ UI_COPY = {
         "file_error": "Errore nel file: {error}",
         "missing_columns": "Il file non contiene le colonne richieste.",
         "client_heading": "Dati cliente",
-        "client_helper": "I campi contrassegnati con * sono obbligatori. L'importazione dal sistema interno è facoltativa: puoi compilare tutto manualmente.",
-        "clipboard_heading": "**Importazione facoltativa dal sistema interno**",
+        "client_helper": "I campi contrassegnati con * sono obbligatori. L'importazione dal sistema interno (Apollon) è facoltativa: puoi compilare tutto manualmente.",
+        "clipboard_heading": "**Importazione facoltativa dal sistema interno Apollon**",
         "clipboard_label": "Blocca-dati (facoltativo)",
         "import_button": "Importa dati",
         "import_success": "Dati importati: controlla i campi prima di scaricare la lettera.",
@@ -286,19 +286,19 @@ UI_COPY = {
         "language_selector": "Jazyk rozhrania",
         "language_it": "IT",
         "language_sk": "SK",
-        "page_title": "Generátor listu o ocenení",
+        "page_title": "Generátor listu o hodnote zmluvy",
         "kicker": "Interný nástroj na tvorbu dokumentov",
         "purpose": "Nahrajte pohyby, skontrolujte údaje klienta a vytvorte list vo formáte Word.",
         "upload_heading": "Nahrajte pohyby",
         "upload_helper": "Vyberte súbor Excel .xls alebo .xlsx s maximálnou veľkosťou 200 MB. Ak sa tlačidlo prehliadača zobrazí v angličtine, súbor vyberte aj tak týmto tlačidlom: nahranie prebehne tu.",
         "upload_caption": "Povolené formáty: .xls a .xlsx · Maximálna veľkosť: 200 MB.",
-        "upload_label": "Súbor s pohybmi *",
+        "upload_label": "Súbor s pohybmi (movements) *",
         "upload_required": "Ak chcete pokračovať, nahrajte súbor s pohybmi. Údaje klienta a stiahnutie budú k dispozícii nižšie.",
         "file_error": "Chyba v súbore: {error}",
         "missing_columns": "Súbor neobsahuje požadované stĺpce.",
         "client_heading": "Údaje klienta",
-        "client_helper": "Polia označené * sú povinné. Import z interného systému je voliteľný: všetko môžete vyplniť aj ručne.",
-        "clipboard_heading": "**Voliteľný import z interného systému**",
+        "client_helper": "Polia označené * sú povinné. Import z interného systému (Apollon) je voliteľný: všetko môžete vyplniť aj ručne.",
+        "clipboard_heading": "**Voliteľný import z interného systému Apollon**",
         "clipboard_label": "Blok údajov (voliteľné)",
         "import_button": "Importovať údaje",
         "import_success": "Údaje boli importované: pred stiahnutím listu skontrolujte polia.",
@@ -321,12 +321,58 @@ UI_COPY = {
         "cost_table_heading": "Tabuľka nákladov",
         "preview_label": "Položka",
         "preview_amount": "Suma",
-        "total_t1": "Celková suma (bez Bonusu vernosti NOVIS a špeciálneho bonusu)",
-        "total_t2": "Bonus vernosti NOVIS so zhodnotením",
+        "total_t1": "Celková suma (bez NOVIS vernostného bonusu a špeciálneho bonusu)",
+        "total_t2": "NOVIS vernostný bonus so zhodnotením",
         "download_button": "Stiahnuť list vo formáte Word",
         "download_required": "Ak chcete povoliť stiahnutie, doplňte: {missing}.",
         "missing_file": "súbor s pohybmi",
         "missing_client": "povinné údaje klienta",
+    },
+    "en": {
+        "language_selector": "Interface language",
+        "language_it": "IT",
+        "language_sk": "SK",
+        "page_title": "Valuation Letter Generator",
+        "kicker": "Internal document tool",
+        "purpose": "Upload transactions, check the client data and generate the Word letter.",
+        "upload_heading": "Upload transactions",
+        "upload_helper": "Select an Excel .xls or .xlsx file, up to 200 MB. If the browser button appears in English, still choose the file with that button: the upload happens here.",
+        "upload_caption": "Accepted formats: .xls and .xlsx · Maximum size: 200 MB.",
+        "upload_label": "Movements file *",
+        "upload_required": "To continue, upload the transaction file. Client data and the download will be available below.",
+        "file_error": "File error: {error}",
+        "missing_columns": "The file does not contain the required columns.",
+        "client_heading": "Client data",
+        "client_helper": "Fields marked with * are required. Importing from the internal system (Apollon) is optional: you can complete everything manually.",
+        "clipboard_heading": "**Optional import from the internal system Apollon**",
+        "clipboard_label": "Data block (optional)",
+        "import_button": "Import data",
+        "import_success": "Data imported: check the fields before downloading the letter.",
+        "import_empty": "Paste the data first or complete the fields manually.",
+        "name_label": "First and last name *",
+        "address_label": "Address *",
+        "fiscal_code_label": "Tax identification number *",
+        "contract_label": "Policy number *",
+        "recipient_label": "Recipient",
+        "recipient_male": "Man",
+        "recipient_female": "Woman",
+        "recipient_company": "Company",
+        "city_label": "Place",
+        "date_label": "Valuation date *",
+        "date_help": "The valuation date is always the last day of the month.",
+        "date_caption": "The valuation date must be the last day of the month.",
+        "review_heading": "Review and download",
+        "review_helper": "Check the preview before generating the Word document.",
+        "preview_heading": "**Transaction preview**",
+        "cost_table_heading": "Cost table",
+        "preview_label": "Item",
+        "preview_amount": "Amount",
+        "total_t1": "Total amount (excluding the NOVIS Loyalty Bonus and Special Bonus)",
+        "total_t2": "NOVIS Loyalty Bonus including return",
+        "download_button": "Download Word letter",
+        "download_required": "To enable the download, complete: {missing}.",
+        "missing_file": "the transaction file",
+        "missing_client": "the required client data",
     },
 }
 
@@ -389,9 +435,15 @@ def localized_file_error(error: Exception | str, language: str) -> str:
 def preview_table(table: pd.DataFrame, language: str) -> pd.DataFrame:
     """Create display-only localized preview columns; never mutate DOCX data."""
     copy = ui_copy(language)
-    return table.assign(**{copy["preview_amount"]: table["Amount"].apply(_fmt)}).rename(
-        columns={"Label": copy["preview_label"]}
-    ).drop(columns="Amount")
+    # Build the two display columns explicitly: English "Amount" otherwise
+    # collides with the source numeric column name before it can be removed.
+    return pd.DataFrame(
+        {
+            copy["preview_label"]: table["Label"],
+            copy["preview_amount"]: table["Amount"].apply(_fmt),
+        },
+        index=table.index,
+    )
 
 
 def preview_total_label(table_id: str, language: str) -> str:
@@ -684,9 +736,9 @@ def main():
 
     language = st.segmented_control(
         ui_copy(initial_language)["language_selector"],
-        options=("it", "sk"),
+        options=("it", "sk", "en"),
         default=initial_language,
-        format_func=lambda code: ui_copy(initial_language)[f"language_{code}"],
+        format_func=str.upper,
         key="ui_language",
         selection_mode="single",
     ) or "it"

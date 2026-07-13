@@ -143,7 +143,7 @@ def test_polish_keeps_a_single_accessible_three_stage_streamlit_flow():
 
     for heading in ("Carica i movimenti", "Dati cliente", "Verifica e scarica"):
         assert heading in source
-    assert "Importazione facoltativa dal sistema interno" in source
+    assert "Importazione facoltativa dal sistema interno Apollon" in source
     assert "puoi compilare tutto manualmente" in source
     assert "La data di valorizzazione deve essere l'ultimo giorno del mese." in source
     assert "Dimensione massima: 200 MB" in source
