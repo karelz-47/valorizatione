@@ -233,6 +233,103 @@ COLUMN_ALIASES = {
 EXPECTED_COLS = {"Item date", "Item name", "Item value"}
 REQUIRED_CLIENT_FIELDS = ("name", "addr", "cf", "contract")
 
+# UI-only copy. Do not put DOCX text, movement labels, aliases, or calculation
+# labels here: those remain Italian source/document data by design.
+UI_COPY = {
+    "it": {
+        "language_selector": "Lingua dell'interfaccia",
+        "language_it": "IT",
+        "language_sk": "SK",
+        "page_title": "Generatore Lettera Valorizzazione",
+        "kicker": "Strumento documentale interno",
+        "purpose": "Carica i movimenti, verifica i dati cliente e genera la lettera Word.",
+        "upload_heading": "Carica i movimenti",
+        "upload_helper": "Seleziona un file Excel .xls o .xlsx, massimo 200 MB. Se il pulsante del browser appare in inglese, scegli comunque il file con quel pulsante: il caricamento avviene qui.",
+        "upload_caption": "Formati ammessi: .xls e .xlsx · Dimensione massima: 200 MB.",
+        "upload_label": "File movimenti *",
+        "upload_required": "Per proseguire, carica il file movimenti. I dati cliente e il download saranno disponibili qui sotto.",
+        "file_error": "Errore nel file: {error}",
+        "missing_columns": "Il file non contiene le colonne richieste.",
+        "client_heading": "Dati cliente",
+        "client_helper": "I campi contrassegnati con * sono obbligatori. L'importazione dal sistema interno è facoltativa: puoi compilare tutto manualmente.",
+        "clipboard_heading": "**Importazione facoltativa dal sistema interno**",
+        "clipboard_label": "Blocca-dati (facoltativo)",
+        "import_button": "Importa dati",
+        "import_success": "Dati importati: controlla i campi prima di scaricare la lettera.",
+        "import_empty": "Incolla prima i dati oppure compila i campi manualmente.",
+        "name_label": "Nome e cognome *",
+        "address_label": "Indirizzo *",
+        "fiscal_code_label": "Codice fiscale *",
+        "contract_label": "Numero polizza *",
+        "recipient_label": "Destinatario",
+        "recipient_male": "Uomo",
+        "recipient_female": "Donna",
+        "recipient_company": "Società",
+        "city_label": "Luogo",
+        "date_label": "Data valorizzazione *",
+        "date_help": "La data di valorizzazione è sempre l'ultimo giorno del mese.",
+        "date_caption": "La data di valorizzazione deve essere l'ultimo giorno del mese.",
+        "review_heading": "Verifica e scarica",
+        "review_helper": "Controlla l'anteprima prima di generare il documento Word.",
+        "preview_heading": "**Anteprima movimenti**",
+        "cost_table_heading": "Tabella costi",
+        "preview_label": "Label",
+        "preview_amount": "Importo",
+        "total_t1": "Somma totale (escluso Bonus Fedeltà NOVIS e Special Bonus)",
+        "total_t2": "Bonus Fedeltà NOVIS con rendimento",
+        "download_button": "Scarica lettera Word",
+        "download_required": "Per abilitare il download, completa {missing}.",
+        "missing_file": "il file movimenti",
+        "missing_client": "i dati cliente obbligatori",
+    },
+    "sk": {
+        "language_selector": "Jazyk rozhrania",
+        "language_it": "IT",
+        "language_sk": "SK",
+        "page_title": "Generátor listu o ocenení",
+        "kicker": "Interný nástroj na tvorbu dokumentov",
+        "purpose": "Nahrajte pohyby, skontrolujte údaje klienta a vytvorte list vo formáte Word.",
+        "upload_heading": "Nahrajte pohyby",
+        "upload_helper": "Vyberte súbor Excel .xls alebo .xlsx s maximálnou veľkosťou 200 MB. Ak sa tlačidlo prehliadača zobrazí v angličtine, súbor vyberte aj tak týmto tlačidlom: nahranie prebehne tu.",
+        "upload_caption": "Povolené formáty: .xls a .xlsx · Maximálna veľkosť: 200 MB.",
+        "upload_label": "Súbor s pohybmi *",
+        "upload_required": "Ak chcete pokračovať, nahrajte súbor s pohybmi. Údaje klienta a stiahnutie budú k dispozícii nižšie.",
+        "file_error": "Chyba v súbore: {error}",
+        "missing_columns": "Súbor neobsahuje požadované stĺpce.",
+        "client_heading": "Údaje klienta",
+        "client_helper": "Polia označené * sú povinné. Import z interného systému je voliteľný: všetko môžete vyplniť aj ručne.",
+        "clipboard_heading": "**Voliteľný import z interného systému**",
+        "clipboard_label": "Blok údajov (voliteľné)",
+        "import_button": "Importovať údaje",
+        "import_success": "Údaje boli importované: pred stiahnutím listu skontrolujte polia.",
+        "import_empty": "Najprv vložte údaje alebo polia vyplňte ručne.",
+        "name_label": "Meno a priezvisko *",
+        "address_label": "Adresa *",
+        "fiscal_code_label": "Daňové identifikačné číslo *",
+        "contract_label": "Číslo poistnej zmluvy *",
+        "recipient_label": "Adresát",
+        "recipient_male": "Muž",
+        "recipient_female": "Žena",
+        "recipient_company": "Spoločnosť",
+        "city_label": "Miesto",
+        "date_label": "Dátum ocenenia *",
+        "date_help": "Dátum ocenenia je vždy posledný deň v mesiaci.",
+        "date_caption": "Dátum ocenenia musí byť posledný deň v mesiaci.",
+        "review_heading": "Skontrolujte a stiahnite",
+        "review_helper": "Pred vytvorením dokumentu Word skontrolujte náhľad.",
+        "preview_heading": "**Náhľad pohybov**",
+        "cost_table_heading": "Tabuľka nákladov",
+        "preview_label": "Položka",
+        "preview_amount": "Suma",
+        "total_t1": "Celková suma (bez Bonusu vernosti NOVIS a špeciálneho bonusu)",
+        "total_t2": "Bonus vernosti NOVIS so zhodnotením",
+        "download_button": "Stiahnuť list vo formáte Word",
+        "download_required": "Ak chcete povoliť stiahnutie, doplňte: {missing}.",
+        "missing_file": "súbor s pohybmi",
+        "missing_client": "povinné údaje klienta",
+    },
+}
+
 PAGE_CSS = """
 <style>
     .block-container {max-width: 980px; padding-top: 2.25rem; padding-bottom: 3rem;}
@@ -244,9 +341,12 @@ PAGE_CSS = """
     .section-heading h2 {font-size: 1.25rem; margin: 0;}
     .section-helper {color: #52616b; font-size: 0.92rem; margin: 0 0 1rem;}
     div[data-testid="stDownloadButton"] > button,
-    div[data-testid="stButton"] > button[kind="primary"] {min-height: 2.75rem; font-weight: 650;}
+    div[data-testid="stButton"] > button[kind="primary"],
+    [data-testid="stSegmentedControl"] button {min-height: 2.75rem; font-weight: 650;}
+    [data-testid="stSegmentedControl"] {max-width: 12rem; margin-bottom: 0.75rem;}
     div[data-testid="stDownloadButton"] > button:focus-visible,
     div[data-testid="stButton"] > button:focus-visible,
+    [data-testid="stSegmentedControl"] button:focus-visible,
     input:focus-visible, textarea:focus-visible {outline: 3px solid #99f6e4 !important; outline-offset: 2px;}
     @media (max-width: 767px) {
         .block-container {padding: 1.25rem 1rem 2rem;}
@@ -261,14 +361,42 @@ def client_fields_complete(name: str, addr: str, cf: str, contract: str) -> bool
     return all([name, addr, cf, contract])
 
 
-def workflow_missing_requirements(file_loaded: bool, client_complete: bool) -> list[str]:
-    """Provide concise, user-facing prerequisite status for the final stage."""
+def ui_copy(language: str) -> dict[str, str]:
+    """Return the requested UI-only copy, falling back safely to Italian."""
+    return UI_COPY.get(language, UI_COPY["it"])
+
+
+def workflow_missing_requirements(file_loaded: bool, client_complete: bool, language: str = "it") -> list[str]:
+    """Provide localized prerequisite status without changing business state."""
+    copy = ui_copy(language)
     missing = []
     if not file_loaded:
-        missing.append("il file movimenti")
+        missing.append(copy["missing_file"])
     if not client_complete:
-        missing.append("i dati cliente obbligatori")
+        missing.append(copy["missing_client"])
     return missing
+
+
+def localized_file_error(error: Exception | str, language: str) -> str:
+    """Translate known validation text while leaving unexpected diagnostics intact."""
+    copy = ui_copy(language)
+    detail = str(error)
+    if detail == UI_COPY["it"]["missing_columns"]:
+        detail = copy["missing_columns"]
+    return copy["file_error"].format(error=detail)
+
+
+def preview_table(table: pd.DataFrame, language: str) -> pd.DataFrame:
+    """Create display-only localized preview columns; never mutate DOCX data."""
+    copy = ui_copy(language)
+    return table.assign(**{copy["preview_amount"]: table["Amount"].apply(_fmt)}).rename(
+        columns={"Label": copy["preview_label"]}
+    ).drop(columns="Amount")
+
+
+def preview_total_label(table_id: str, language: str) -> str:
+    """Return a display-only translated total heading for the web preview."""
+    return ui_copy(language).get(f"total_{table_id.lower()}") or TABLE_CONFIG[table_id]["total_label"]
 
 
 def render_section_heading(number: int, title: str, helper: str) -> None:
@@ -549,44 +677,46 @@ def build_doc(
 # -------------------------------------------------------------------------
 
 def main():
-    st.set_page_config(page_title="Generatore Lettera Valorizzazione", layout="centered")
+    # Read the persisted choice before page config so the browser title follows it.
+    initial_language = st.session_state.get("ui_language", "it")
+    st.set_page_config(page_title=ui_copy(initial_language)["page_title"], layout="centered")
     st.markdown(PAGE_CSS, unsafe_allow_html=True)
-    st.markdown('<div class="app-kicker">Strumento documentale interno</div>', unsafe_allow_html=True)
-    st.title("Generatore Lettera Valorizzazione")
-    st.markdown(
-        '<p class="app-purpose">Carica i movimenti, verifica i dati cliente e genera la lettera Word.</p>',
-        unsafe_allow_html=True,
-    )
+
+    language = st.segmented_control(
+        ui_copy(initial_language)["language_selector"],
+        options=("it", "sk"),
+        default=initial_language,
+        format_func=lambda code: ui_copy(initial_language)[f"language_{code}"],
+        key="ui_language",
+        selection_mode="single",
+    ) or "it"
+    copy = ui_copy(language)
+
+    st.markdown(f'<div class="app-kicker">{copy["kicker"]}</div>', unsafe_allow_html=True)
+    st.title(copy["page_title"])
+    st.markdown(f'<p class="app-purpose">{copy["purpose"]}</p>', unsafe_allow_html=True)
 
     with st.container(border=True):
-        render_section_heading(
-            1,
-            "Carica i movimenti",
-            "Seleziona un file Excel .xls o .xlsx, massimo 200 MB. Se il pulsante del browser appare in inglese, scegli comunque il file con quel pulsante: il caricamento avviene qui.",
-        )
-        st.caption("Formati ammessi: .xls e .xlsx · Dimensione massima: 200 MB.")
-        file = st.file_uploader("File movimenti *", type=["xls", "xlsx"])
+        render_section_heading(1, copy["upload_heading"], copy["upload_helper"])
+        st.caption(copy["upload_caption"])
+        file = st.file_uploader(copy["upload_label"], type=["xls", "xlsx"])
 
     if file is None:
-        st.info("Per proseguire, carica il file movimenti. I dati cliente e il download saranno disponibili qui sotto.")
+        st.info(copy["upload_required"])
         return
 
     try:
         df = standardise_columns(pd.read_excel(file))
-    except Exception as e:
-        st.error(f"Errore nel file: {e}")
+    except Exception as error:
+        st.error(localized_file_error(error, language))
         return
 
     tables = aggregate_tables(df)
     with st.container(border=True):
-        render_section_heading(
-            2,
-            "Dati cliente",
-            "I campi contrassegnati con * sono obbligatori. L'importazione dal sistema interno è facoltativa: puoi compilare tutto manualmente.",
-        )
-        st.markdown("**Importazione facoltativa dal sistema interno**")
-        clip_txt = st.text_area("Blocca-dati (facoltativo)", height=140, key="clip")
-        if st.button("Importa dati", type="secondary"):
+        render_section_heading(2, copy["client_heading"], copy["client_helper"])
+        st.markdown(copy["clipboard_heading"])
+        clip_txt = st.text_area(copy["clipboard_label"], height=140, key="clip")
+        if st.button(copy["import_button"], type="secondary"):
             if clip_txt.strip():
                 parsed = parse_clipboard(clip_txt)
                 parsed["addr"] = "\n".join(split_addr(parsed["addr"]))
@@ -596,52 +726,53 @@ def main():
                     addr=parsed["addr"],
                     cf=parsed["cf"],
                 )
-                st.success("Dati importati: controlla i campi prima di scaricare la lettera.")
+                st.success(copy["import_success"])
             else:
-                st.info("Incolla prima i dati oppure compila i campi manualmente.")
+                st.info(copy["import_empty"])
 
-        name = st.text_input("Nome e cognome *", key="name")
-        addr = st.text_area("Indirizzo *", key="addr")
-        cf = st.text_input("Codice fiscale *", key="cf")
-        contract = st.text_input("Numero polizza *", key="contract")
+        name = st.text_input(copy["name_label"], key="name")
+        addr = st.text_area(copy["address_label"], key="addr")
+        cf = st.text_input(copy["fiscal_code_label"], key="cf")
+        contract = st.text_input(copy["contract_label"], key="contract")
 
         recipient_col, city_col, date_col = st.columns(3)
         with recipient_col:
-            label2value = {"Uomo": "male", "Donna": "female", "Società": "company"}
-            recip_label = st.selectbox("Destinatario", list(label2value.keys()))
+            label2value = {
+                copy["recipient_male"]: "male",
+                copy["recipient_female"]: "female",
+                copy["recipient_company"]: "company",
+            }
+            recip_label = st.selectbox(copy["recipient_label"], list(label2value.keys()))
             recipient_type = label2value[recip_label]
         with city_col:
-            city = st.text_input("Luogo", "Bratislava")
+            city = st.text_input(copy["city_label"], "Bratislava")
         with date_col:
             today = date.today()
             opts = []
-            d = last_day_prev_month(today)
+            selected_date = last_day_prev_month(today)
             for _ in range(12):
-                opts.append(d)
-                d = last_day_prev_month(d)
+                opts.append(selected_date)
+                selected_date = last_day_prev_month(selected_date)
             calc_date = st.selectbox(
-                "Data valorizzazione *",
+                copy["date_label"],
                 opts,
                 index=0,
-                format_func=lambda x: x.strftime("%d/%m/%Y"),
-                help="La data di valorizzazione è sempre l'ultimo giorno del mese.",
+                format_func=lambda value: value.strftime("%d/%m/%Y"),
+                help=copy["date_help"],
             )
-        st.caption("La data di valorizzazione deve essere l'ultimo giorno del mese.")
+        st.caption(copy["date_caption"])
 
     client_complete = client_fields_complete(name, addr, cf, contract)
     with st.container(border=True):
-        render_section_heading(3, "Verifica e scarica", "Controlla l'anteprima prima di generare il documento Word.")
-        st.markdown("**Anteprima movimenti**")
-        for tid in [k for k in TABLE_CONFIG if k in tables]:
-            tbl_df = tables[tid]
+        render_section_heading(3, copy["review_heading"], copy["review_helper"])
+        st.markdown(copy["preview_heading"])
+        for tid in [key for key in TABLE_CONFIG if key in tables]:
+            table = tables[tid]
             cfg = TABLE_CONFIG[tid]
-            st.markdown(f"#### {cfg['title'] or 'Tabella costi'}")
-            st.dataframe(
-                tbl_df.assign(Importo=tbl_df["Amount"].apply(_fmt)).drop(columns="Amount"),
-                use_container_width=True,
-            )
+            st.markdown(f"#### {cfg['title'] or copy['cost_table_heading']}")
+            st.dataframe(preview_table(table, language), use_container_width=True)
             if cfg.get("include_total"):
-                st.markdown(f"**{cfg['total_label']}: {_fmt(tbl_df['Amount'].sum())}**")
+                st.markdown(f"**{preview_total_label(tid, language)}: {_fmt(table['Amount'].sum())}**")
 
         if client_complete:
             calc_date_str = calc_date.strftime("%d/%m/%Y")
@@ -651,15 +782,15 @@ def main():
                 city=city,
             )
             st.download_button(
-                label="Scarica lettera Word",
+                label=copy["download_button"],
                 data=doc_to_bytes(doc),
                 file_name=f"VAL_{contract}_{date.today().strftime('%d%m%y')}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 type="primary",
             )
         else:
-            missing = ", ".join(workflow_missing_requirements(True, client_complete))
-            st.info(f"Per abilitare il download, completa {missing}.")
+            missing = ", ".join(workflow_missing_requirements(True, client_complete, language))
+            st.info(copy["download_required"].format(missing=missing))
 
 
 if __name__ == "__main__":
