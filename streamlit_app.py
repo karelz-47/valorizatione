@@ -4,6 +4,7 @@
 import locale
 from datetime import date, timedelta
 from io import BytesIO
+from pathlib import Path
 import re                          
 import pandas as pd
 import streamlit as st
@@ -378,6 +379,9 @@ def split_addr(addr: str) -> list[str]:
 #  DOCX BUILDER
 # -------------------------------------------------------------------------
 
+TEMPLATE_PATH = Path(__file__).resolve().parent / "Novis_hl_papier_IT_motyl_12072023_prev.docx"
+
+
 def build_doc(
     client_name: str,
     client_addr: str,
@@ -389,7 +393,7 @@ def build_doc(
     city: str = "Bratislava",
 ) -> Document:
     
-    doc = Document("Novis_hl_papier_IT_motyl_12072023_prev.docx")
+    doc = Document(TEMPLATE_PATH)
     doc.styles["Normal"].font.size = Pt(11)
 
     # address block

@@ -1,0 +1,19 @@
+# Python and Streamlit
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Test and tooling output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated documents and local data
+*.docx~
+*.xlsx
+*.xls
+!Novis_hl_papier_IT_motyl_12072023_prev.docx

@@ -1,0 +1,102 @@
+from datetime import date
+from io import BytesIO
+
+import pandas as pd
+import pytest
+from docx import Document
+
+import streamlit_app as app
+
+
+def test_standardise_columns_preserves_canonical_columns_and_maps_aliases():
+    canonical = pd.DataFrame({"Item date": ["2025-01-01"], "Item name": ["Paid Premium"], "Item value": [4]})
+    assert app.standardise_columns(canonical) is canonical
+
+    aliased = pd.DataFrame({"EntryDate": ["2025-01-01"], "EntryType": ["Paid Premium"], "Amount": [4]})
+    result = app.standardise_columns(aliased)
+    assert {"Item date", "Item name", "Item value"}.issubset(result.columns)
+
+
+@pytest.mark.parametrize("columns", [
+    {"Item date": ["2025-01-01"], "Item value": [4]},
+    {"Item name": ["Paid Premium"], "Item value": [4]},
+])
+def test_standardise_columns_rejects_missing_required_columns(columns):
+    with pytest.raises(ValueError, match="colonne richieste"):
+        app.standardise_columns(pd.DataFrame(columns))
+
+
+def test_clipboard_parsing_is_case_insensitive_and_first_match_wins():
+    blob = """contract number: first
+Policyholder: Ada Di Salvatore
+Permanent residence: Via Uno 1, Roma, Italia
+Personal number: CF1
+Contract number: final
+"""
+    assert app.parse_clipboard(blob) == {
+        "contract": "first", "name": "Ada Di Salvatore", "addr": "Via Uno 1, Roma, Italia", "cf": "CF1"
+    }
+    assert app.split_addr("Via Uno 1, Roma, Italia") == ["Via Uno 1", "Roma", "Italia"]
+
+
+def test_clipboard_parser_returns_empty_values_for_missing_labels():
+    # The UI writes these values directly into session state, so absent labels
+    # silently overwrite the associated client fields with empty strings.
+    assert app.parse_clipboard("Policyholder: Ada") == {
+        "contract": "", "name": "Ada", "addr": "", "cf": ""
+    }
+
+
+def test_aggregation_maps_aliases_signs_groups_sorts_and_hides_zero_rows():
+    source = pd.DataFrame({
+        "Item date": ["x"] * 7,
+        "Item name": [
+            "Paid Premium", "Acquisition cost deduction from regular premium",
+            "Contract fee deduction from regular premium", "Investment return from insurance funds",
+            "NOVIS Loyalty Bonus", "NOVIS Special Bonus", "Unknown movement",
+        ],
+        "Item value": [100, 10, -10, -5, 7, 9, 4],
+    })
+    tables = app.aggregate_tables(source)
+    assert tables["T1"].to_dict("records") == [
+        {"Label": "Costi di emissione e gestione", "Amount": 0.0},
+        {"Label": "Capitalizzazione", "Amount": -5.0},
+        {"Label": "Pagamenti dei Premi identificati", "Amount": 100.0},
+        {"Label": "Unknown movement", "Amount": -4.0},
+    ][1:]
+    assert tables["T2"].to_dict("records") == [{"Label": "Bonus Fedeltà NOVIS", "Amount": 7.0}]
+    assert tables["T3"].to_dict("records") == [{"Label": "NOVIS Special Bonus", "Amount": 9.0}]
+
+
+def test_aggregation_drops_invalid_amounts_and_net_zero_rows():
+    tables = app.aggregate_tables(pd.DataFrame({
+        "Item date": ["x", "x", "x"],
+        "Item name": ["Paid Premium", "Paid Premium", "Investment deduction"],
+        "Item value": ["bad", 3, 0],
+    }))
+    assert tables["T1"].to_dict("records") == [{"Label": "Pagamenti dei Premi identificati", "Amount": 3.0}]
+
+
+def test_dates_formatting_and_recipient_copy():
+    assert app.last_day_prev_month(date(2025, 3, 1)) == date(2025, 2, 28)
+    assert app._fmt(1234.5) == "1.234,50 €"
+    assert app.last_name("Ada Di Salvatore") == "Di Salvatore"
+    assert app.make_intro("company", "Acme S.p.A.", "30/06/2025").startswith("Spettabile Acme S.p.A.,")
+
+
+def test_build_doc_uses_module_relative_template_and_legacy_structure(monkeypatch, tmp_path):
+    tables = {
+        "T1": pd.DataFrame([{"Label": "Pagamenti dei Premi identificati", "Amount": 100.0}]),
+        "T2": pd.DataFrame([{"Label": "Bonus Fedeltà NOVIS", "Amount": 7.0}]),
+        "T3": pd.DataFrame([{"Label": "NOVIS Special Bonus", "Amount": 9.0}]),
+    }
+    monkeypatch.chdir(tmp_path)
+    doc = app.build_doc("Mario Rossi", "Via Uno 1, Roma", "RSSMRA", "CN-1", "30/06/2025", tables)
+    saved = Document(BytesIO(app.doc_to_bytes(doc)))
+
+    # Three source tables plus the legacy one-row grand-total table.
+    assert len(saved.tables) == 4
+    assert [len(table.rows) for table in saved.tables] == [2, 2, 1, 1]
+    assert "Egr. Sig. Mario Rossi" in [p.text for p in saved.paragraphs]
+    assert saved.tables[-1].cell(0, 1).text == app._fmt(116.0)
+    assert "Il team NOVIS" in [p.text for p in saved.paragraphs]
