@@ -1,5 +1,7 @@
 from datetime import date
 from io import BytesIO
+from pathlib import Path
+import tomllib
 
 import pandas as pd
 import pytest
@@ -100,3 +102,54 @@ def test_build_doc_uses_module_relative_template_and_legacy_structure(monkeypatc
     assert "Egr. Sig. Mario Rossi" in [p.text for p in saved.paragraphs]
     assert saved.tables[-1].cell(0, 1).text == app._fmt(116.0)
     assert "Il team NOVIS" in [p.text for p in saved.paragraphs]
+
+
+def test_progressive_disclosure_helpers_preserve_download_prerequisites():
+    assert app.REQUIRED_CLIENT_FIELDS == ("name", "addr", "cf", "contract")
+    assert app.client_fields_complete("Mario Rossi", "Via Uno 1", "RSSMRA", "CN-1")
+    assert not app.client_fields_complete("Mario Rossi", "", "RSSMRA", "CN-1")
+    assert app.workflow_missing_requirements(False, False) == [
+        "il file movimenti", "i dati cliente obbligatori",
+    ]
+    assert app.workflow_missing_requirements(True, False) == ["i dati cliente obbligatori"]
+    assert app.workflow_missing_requirements(True, True) == []
+
+
+def test_polish_keeps_a_single_accessible_three_stage_streamlit_flow():
+    source = Path(app.__file__).read_text(encoding="utf-8")
+
+    for heading in ("Carica i movimenti", "Dati cliente", "Verifica e scarica"):
+        assert heading in source
+    assert "Importazione facoltativa dal sistema interno" in source
+    assert "puoi compilare tutto manualmente" in source
+    assert "La data di valorizzazione deve essere l'ultimo giorno del mese." in source
+    assert 'st.columns(3)' in source
+    assert 'type="primary"' in source
+    assert "Next" not in source and "Back" not in source
+    assert "st.tabs(" not in source and "st.navigation(" not in source
+
+
+def test_restrained_theme_has_one_accessible_accent_and_mobile_rule():
+    repo = Path(app.__file__).resolve().parent
+    theme = tomllib.loads((repo / ".streamlit" / "config.toml").read_text(encoding="utf-8"))["theme"]
+    assert theme == {
+        "primaryColor": "#0f766e",
+        "backgroundColor": "#f8fafc",
+        "secondaryBackgroundColor": "#ffffff",
+        "textColor": "#172033",
+        "font": "sans serif",
+    }
+    assert contrast_ratio(theme["textColor"], theme["backgroundColor"]) >= 4.5
+    assert contrast_ratio(theme["primaryColor"], theme["secondaryBackgroundColor"]) >= 3.0
+    assert "@media (max-width: 767px)" in app.PAGE_CSS
+    assert ":focus-visible" in app.PAGE_CSS
+
+
+def contrast_ratio(first: str, second: str) -> float:
+    def luminance(value: str) -> float:
+        channels = [int(value[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+        linear = [channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4 for channel in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    lighter, darker = sorted((luminance(first), luminance(second)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)

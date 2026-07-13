@@ -231,6 +231,52 @@ COLUMN_ALIASES = {
     "Amount": "Item value",
 }
 EXPECTED_COLS = {"Item date", "Item name", "Item value"}
+REQUIRED_CLIENT_FIELDS = ("name", "addr", "cf", "contract")
+
+PAGE_CSS = """
+<style>
+    .block-container {max-width: 980px; padding-top: 2.25rem; padding-bottom: 3rem;}
+    [data-testid="stHeader"] {background: transparent;}
+    .app-kicker {color: #52616b; font-size: 0.85rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 0.35rem;}
+    .app-purpose {color: #52616b; margin: 0 0 1.75rem;}
+    .section-heading {display: flex; align-items: baseline; gap: 0.65rem; margin-bottom: 0.2rem;}
+    .section-number {color: #0f766e; font-size: 0.9rem; font-weight: 700;}
+    .section-heading h2 {font-size: 1.25rem; margin: 0;}
+    .section-helper {color: #52616b; font-size: 0.92rem; margin: 0 0 1rem;}
+    div[data-testid="stDownloadButton"] > button,
+    div[data-testid="stButton"] > button[kind="primary"] {min-height: 2.75rem; font-weight: 650;}
+    div[data-testid="stDownloadButton"] > button:focus-visible,
+    div[data-testid="stButton"] > button:focus-visible,
+    input:focus-visible, textarea:focus-visible {outline: 3px solid #99f6e4 !important; outline-offset: 2px;}
+    @media (max-width: 767px) {
+        .block-container {padding: 1.25rem 1rem 2rem;}
+        .section-heading h2 {font-size: 1.15rem;}
+    }
+</style>
+"""
+
+
+def client_fields_complete(name: str, addr: str, cf: str, contract: str) -> bool:
+    """Return whether all client values needed for DOCX generation are present."""
+    return all([name, addr, cf, contract])
+
+
+def workflow_missing_requirements(file_loaded: bool, client_complete: bool) -> list[str]:
+    """Provide concise, user-facing prerequisite status for the final stage."""
+    missing = []
+    if not file_loaded:
+        missing.append("il file movimenti")
+    if not client_complete:
+        missing.append("i dati cliente obbligatori")
+    return missing
+
+
+def render_section_heading(number: int, title: str, helper: str) -> None:
+    st.markdown(
+        f'<div class="section-heading"><span class="section-number">{number:02d}</span><h2>{title}</h2></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(f'<p class="section-helper">{helper}</p>', unsafe_allow_html=True)
 
 # -------------------------------------------------------------------------
 #  HELPERS
@@ -504,86 +550,111 @@ def build_doc(
 
 def main():
     st.set_page_config(page_title="Generatore Lettera Valorizzazione", layout="centered")
-    st.title("📄 Generatore Lettera Valorizzazione")
-
-    file = st.file_uploader("Carica file movimenti (XLS/XLSX)", type=["xls", "xlsx"])
-
-    st.subheader("Dati cliente")
-    
-    # --- new clipboard import UI -------------------------------------------
-    st.subheader("Incolla dati dal sistema interno")
-    clip_txt = st.text_area("Blocca-dati", height=140, key="clip")
-
-    if st.button("→ Importa") and clip_txt.strip():
-        parsed = parse_clipboard(clip_txt)
-        parsed["addr"] = "\n".join(split_addr(parsed["addr"]))   # ↵ inside widget
-        st.session_state.update(
-            contract=parsed["contract"],
-            name=parsed["name"],
-            addr=parsed["addr"],
-            cf=parsed["cf"],
-        )
-
-    # --- recipient selector --------------------------------------------------
-    label2value = {"Uomo": "male", "Donna": "female", "Società": "company"}
-    recip_label = st.selectbox("Destinatario", list(label2value.keys()))
-    recipient_type = label2value[recip_label]
-
-    # --- city input (so the variable exists) ---------------------------------
-    city = st.text_input("Luogo (prefisso alla data)", "Bratislava")
-
-  
-    name = st.text_input("Nome", key="name")
-    addr = st.text_area("Indirizzo", key="addr")
-    cf = st.text_input("Codice fiscale", key="cf")
-    contract = st.text_input("Numero polizza", key="contract")
-    # --- valore al  fine‑mese -------------------------------------------------
-    # build a list of month‑end dates: previous month first, then going backwards
-    today = date.today()
-    opts = []
-    d = last_day_prev_month(today)       # default = last day of previous month
-    for _ in range(12):                  # make e.g. 3 years of choices
-        opts.append(d)
-        d = last_day_prev_month(d)       # hop back one more month
-
-    calc_date = st.selectbox(
-        "Data valorizzazione (solo fine mese)",
-        opts,
-        index=0,                         # pre‑select previous month end
-        format_func=lambda x: x.strftime("%d/%m/%Y"),
+    st.markdown(PAGE_CSS, unsafe_allow_html=True)
+    st.markdown('<div class="app-kicker">Strumento documentale interno</div>', unsafe_allow_html=True)
+    st.title("Generatore Lettera Valorizzazione")
+    st.markdown(
+        '<p class="app-purpose">Carica i movimenti, verifica i dati cliente e genera la lettera Word.</p>',
+        unsafe_allow_html=True,
     )
-    calc_date_str = calc_date.strftime("%d/%m/%Y")   # string for the DOCX
 
-    if file is not None:
-        try:
-            df = standardise_columns(pd.read_excel(file))
-        except Exception as e:
-            st.error(f"Errore nel file: {e}")
-            st.stop()
-        tables = aggregate_tables(df)
-        st.subheader("Anteprima")
+    with st.container(border=True):
+        render_section_heading(1, "Carica i movimenti", "File Excel richiesto (.xls o .xlsx).")
+        file = st.file_uploader("File movimenti *", type=["xls", "xlsx"])
+
+    if file is None:
+        st.info("Per proseguire, carica il file movimenti. I dati cliente e il download saranno disponibili qui sotto.")
+        return
+
+    try:
+        df = standardise_columns(pd.read_excel(file))
+    except Exception as e:
+        st.error(f"Errore nel file: {e}")
+        return
+
+    tables = aggregate_tables(df)
+    with st.container(border=True):
+        render_section_heading(
+            2,
+            "Dati cliente",
+            "I campi contrassegnati con * sono obbligatori. L'importazione dal sistema interno è facoltativa: puoi compilare tutto manualmente.",
+        )
+        st.markdown("**Importazione facoltativa dal sistema interno**")
+        clip_txt = st.text_area("Blocca-dati (facoltativo)", height=140, key="clip")
+        if st.button("Importa dati", type="secondary"):
+            if clip_txt.strip():
+                parsed = parse_clipboard(clip_txt)
+                parsed["addr"] = "\n".join(split_addr(parsed["addr"]))
+                st.session_state.update(
+                    contract=parsed["contract"],
+                    name=parsed["name"],
+                    addr=parsed["addr"],
+                    cf=parsed["cf"],
+                )
+                st.success("Dati importati: controlla i campi prima di scaricare la lettera.")
+            else:
+                st.info("Incolla prima i dati oppure compila i campi manualmente.")
+
+        name = st.text_input("Nome e cognome *", key="name")
+        addr = st.text_area("Indirizzo *", key="addr")
+        cf = st.text_input("Codice fiscale *", key="cf")
+        contract = st.text_input("Numero polizza *", key="contract")
+
+        recipient_col, city_col, date_col = st.columns(3)
+        with recipient_col:
+            label2value = {"Uomo": "male", "Donna": "female", "Società": "company"}
+            recip_label = st.selectbox("Destinatario", list(label2value.keys()))
+            recipient_type = label2value[recip_label]
+        with city_col:
+            city = st.text_input("Luogo", "Bratislava")
+        with date_col:
+            today = date.today()
+            opts = []
+            d = last_day_prev_month(today)
+            for _ in range(12):
+                opts.append(d)
+                d = last_day_prev_month(d)
+            calc_date = st.selectbox(
+                "Data valorizzazione *",
+                opts,
+                index=0,
+                format_func=lambda x: x.strftime("%d/%m/%Y"),
+                help="La data di valorizzazione è sempre l'ultimo giorno del mese.",
+            )
+        st.caption("La data di valorizzazione deve essere l'ultimo giorno del mese.")
+
+    client_complete = client_fields_complete(name, addr, cf, contract)
+    with st.container(border=True):
+        render_section_heading(3, "Verifica e scarica", "Controlla l'anteprima prima di generare il documento Word.")
+        st.markdown("**Anteprima movimenti**")
         for tid in [k for k in TABLE_CONFIG if k in tables]:
             tbl_df = tables[tid]
             cfg = TABLE_CONFIG[tid]
             st.markdown(f"#### {cfg['title'] or 'Tabella costi'}")
-            st.dataframe(tbl_df.assign(Importo=tbl_df["Amount"].apply(_fmt)).drop(columns="Amount"), use_container_width=True)
+            st.dataframe(
+                tbl_df.assign(Importo=tbl_df["Amount"].apply(_fmt)).drop(columns="Amount"),
+                use_container_width=True,
+            )
             if cfg.get("include_total"):
                 st.markdown(f"**{cfg['total_label']}: {_fmt(tbl_df['Amount'].sum())}**")
 
-        if all([name, addr, cf, contract]):
+        if client_complete:
+            calc_date_str = calc_date.strftime("%d/%m/%Y")
             doc = build_doc(
-              name, addr, cf, contract, calc_date_str, tables,
-              recipient_type=recipient_type,
-              city=city,
+                name, addr, cf, contract, calc_date_str, tables,
+                recipient_type=recipient_type,
+                city=city,
             )
             st.download_button(
-                label="⬇️ Scarica Word",
+                label="Scarica lettera Word",
                 data=doc_to_bytes(doc),
                 file_name=f"VAL_{contract}_{date.today().strftime('%d%m%y')}.docx",
                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-             ) 
+                type="primary",
+            )
         else:
-            st.info("Compila tutti i campi cliente per generare la lettera.")
+            missing = ", ".join(workflow_missing_requirements(True, client_complete))
+            st.info(f"Per abilitare il download, completa {missing}.")
 
 
 if __name__ == "__main__":
