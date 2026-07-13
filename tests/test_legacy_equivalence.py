@@ -117,7 +117,11 @@ def test_progressive_disclosure_helpers_preserve_download_prerequisites():
 
 def test_sanitized_workbook_fixture_supports_upload_to_docx_path():
     fixture = Path(app.__file__).resolve().parent / "tests" / "fixtures" / "sanitized_movements.xlsx"
-    source = app.standardise_columns(pd.read_excel(fixture))
+    exported_source = pd.read_excel(fixture)
+    assert {"EntryDate", "EntryType", "Amount", "SourceName", "TargetName"}.issubset(exported_source.columns)
+
+    source = app.standardise_columns(exported_source)
+    assert app.EXPECTED_COLS.issubset(source.columns)
     tables = app.aggregate_tables(source)
 
     assert set(tables) == {"T1", "T2", "T3"}
