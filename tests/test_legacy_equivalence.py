@@ -172,6 +172,15 @@ def test_restrained_theme_has_one_accessible_accent_and_mobile_rule():
     assert ":focus-visible" in app.PAGE_CSS
 
 
+def test_language_selector_css_uses_live_streamlit_attributes_and_44px_targets():
+    selector = (
+        '[data-testid="stButtonGroup"] '
+        '[data-baseweb="button-group"] '
+        '> button[data-testid^="stBaseButton-segmented_control"]'
+    )
+    assert f"{selector} {{min-height: 44px" in app.PAGE_CSS
+
+
 def contrast_ratio(first: str, second: str) -> float:
     def luminance(value: str) -> float:
         channels = [int(value[index:index + 2], 16) / 255 for index in (1, 3, 5)]

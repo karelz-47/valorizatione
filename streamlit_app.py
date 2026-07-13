@@ -387,12 +387,12 @@ PAGE_CSS = """
     .section-heading h2 {font-size: 1.25rem; margin: 0;}
     .section-helper {color: #52616b; font-size: 0.92rem; margin: 0 0 1rem;}
     div[data-testid="stDownloadButton"] > button,
-    div[data-testid="stButton"] > button[kind="primary"],
-    [data-testid="stSegmentedControl"] button {min-height: 2.75rem; font-weight: 650;}
-    [data-testid="stSegmentedControl"] {max-width: 12rem; margin-bottom: 0.75rem;}
+    div[data-testid="stButton"] > button[kind="primary"] {min-height: 2.75rem; font-weight: 650;}
+    [data-testid="stButtonGroup"] [data-baseweb="button-group"] {max-width: 12rem; margin-bottom: 0.75rem;}
+    [data-testid="stButtonGroup"] [data-baseweb="button-group"] > button[data-testid^="stBaseButton-segmented_control"] {min-height: 44px; font-weight: 650;}
     div[data-testid="stDownloadButton"] > button:focus-visible,
-    div[data-testid="stButton"] > button:focus-visible,
-    [data-testid="stSegmentedControl"] button:focus-visible,
+    div[data-testid="stButton"] > button[kind="primary"]:focus-visible,
+    [data-testid="stButtonGroup"] [data-baseweb="button-group"] > button[data-testid^="stBaseButton-segmented_control"]:focus-visible,
     input:focus-visible, textarea:focus-visible {outline: 3px solid #99f6e4 !important; outline-offset: 2px;}
     @media (max-width: 767px) {
         .block-container {padding: 1.25rem 1rem 2rem;}
