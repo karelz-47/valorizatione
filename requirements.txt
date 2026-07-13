@@ -4,6 +4,8 @@ babel==2.14.0          # ← new line
 streamlit==1.35.0
 numpy==1.26.4
 pandas==2.1.4
+# Streamlit 1.35 dataframe previews use native Arrow serialization; pin a tested compatible wheel.
+pyarrow==16.1.0
 openpyxl==3.1.2
 python-docx==1.1.0
 lxml==4.9.3
