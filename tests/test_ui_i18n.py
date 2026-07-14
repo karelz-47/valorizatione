@@ -132,6 +132,22 @@ def test_english_copy_covers_ui_feedback_and_display_only_preview():
     assert app.preview_total_label("T2", "en") == "NOVIS Loyalty Bonus including return"
 
 
+@pytest.mark.parametrize(
+    ("language", "expected_label"),
+    [("it", "Imposta di bollo"), ("sk", "Stamp fee"), ("en", "Stamp fee")],
+)
+def test_stamp_fee_preview_label_is_localized_without_mutating_document_data(language, expected_label):
+    source = pd.DataFrame([{"Label": "Imposta di bollo", "Amount": -4.5}])
+
+    preview = app.preview_table(source, language)
+
+    assert preview.iloc[0].to_dict() == {
+        app.ui_copy(language)["preview_label"]: expected_label,
+        app.ui_copy(language)["preview_amount"]: app._fmt(-4.5),
+    }
+    assert source.iloc[0].to_dict() == {"Label": "Imposta di bollo", "Amount": -4.5}
+
+
 def test_italian_docx_template_and_generated_document_copy_are_preserved():
     template = Path(app.TEMPLATE_PATH)
     assert sha256(template.read_bytes()).hexdigest() == EXPECTED_TEMPLATE_SHA256

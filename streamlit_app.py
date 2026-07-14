@@ -149,6 +149,12 @@ ITEM_CONFIG = {
          "pos": 10,
     },
 
+    "Stamp fee": {
+         "label": "Imposta di bollo",
+         "table": "T1",
+         "pos": 11,
+    },
+
     "Stamp Duty Fee": {
          "label": "Imposta di bollo",
          "table": "T1",
@@ -376,6 +382,12 @@ UI_COPY = {
     },
 }
 
+# Preview-only labels. Source data and generated DOCX labels remain Italian.
+PREVIEW_LABEL_OVERRIDES = {
+    "sk": {"Imposta di bollo": "Stamp fee"},
+    "en": {"Imposta di bollo": "Stamp fee"},
+}
+
 PAGE_CSS = """
 <style>
     .block-container {max-width: 980px; padding-top: 2.25rem; padding-bottom: 3rem;}
@@ -435,11 +447,12 @@ def localized_file_error(error: Exception | str, language: str) -> str:
 def preview_table(table: pd.DataFrame, language: str) -> pd.DataFrame:
     """Create display-only localized preview columns; never mutate DOCX data."""
     copy = ui_copy(language)
+    preview_labels = table["Label"].replace(PREVIEW_LABEL_OVERRIDES.get(language, {}))
     # Build the two display columns explicitly: English "Amount" otherwise
     # collides with the source numeric column name before it can be removed.
     return pd.DataFrame(
         {
-            copy["preview_label"]: table["Label"],
+            copy["preview_label"]: preview_labels,
             copy["preview_amount"]: table["Amount"].apply(_fmt),
         },
         index=table.index,

@@ -79,6 +79,23 @@ def test_aggregation_drops_invalid_amounts_and_net_zero_rows():
     assert tables["T1"].to_dict("records") == [{"Label": "Pagamenti dei Premi identificati", "Amount": 3.0}]
 
 
+@pytest.mark.parametrize("raw_name", ["Stamp fee", "Stamp Duty Fee"])
+def test_stamp_fee_aliases_keep_the_italian_document_label(raw_name):
+    source = pd.DataFrame({
+        "Item date": ["x"],
+        "Item name": [raw_name],
+        "Item value": [4.5],
+    })
+    tables = app.aggregate_tables(source)
+
+    assert tables["T1"].to_dict("records") == [{"Label": "Imposta di bollo", "Amount": -4.5}]
+
+    saved = Document(BytesIO(app.doc_to_bytes(app.build_doc(
+        "Mario Rossi", "Via Uno 1, Roma", "RSSMRA", "CN-1", "30/06/2025", tables,
+    ))))
+    assert saved.tables[0].cell(0, 0).text == "Imposta di bollo"
+
+
 def test_dates_formatting_and_recipient_copy():
     assert app.last_day_prev_month(date(2025, 3, 1)) == date(2025, 2, 28)
     assert app._fmt(1234.5) == "1.234,50 €"
